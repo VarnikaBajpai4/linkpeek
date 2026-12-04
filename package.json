@@ -22,6 +22,9 @@
   "dependencies": {
     "lodash": "^4.18.1",
     "request": "2.88.2",
-    "url-regex": "5.0.0"
+    "url-regex": "npm:@lich-afterlife/url-regex@1.0.1"
+  },
+  "overrides": {
+    "url-regex": "npm:@lich-afterlife/url-regex@1.0.1"
   }
 }

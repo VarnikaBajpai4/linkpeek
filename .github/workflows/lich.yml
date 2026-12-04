@@ -1,0 +1,31 @@
+name: lich
+on:
+  pull_request:
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+      - id: node
+        run: node -e "let s='';try{s=require('fs').readFileSync('.nvmrc','utf8').trim().replace(/^v/,'').split('.')[0]}catch{}const m=parseInt(s,10);const p=String(m)===s&&m>22?m:22;console.log('project='+p);console.log('other='+(p===22?24:22))" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ steps.node.outputs.other }}
+      - run: echo "LICH_NEXT_NODE=$(node -p process.execPath)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ steps.node.outputs.project }}
+          cache: npm
+      - uses: Pratham2994/lich/actions/lich-check@v1
+        with:
+          package: "url-regex"
+          cli-version: "0.1.3"
+        env:
+          LICH_BASE_REF: ${{ github.base_ref }}
