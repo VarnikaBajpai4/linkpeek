@@ -1,0 +1,48 @@
+name: lich-fix
+on:
+  pull_request:
+    paths:
+      - .github/workflows/lich-fix.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.head_ref == 'lich/update-lodash' || github.ref_name == 'lich/update-lodash'
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: "lodash"
+      SPEC: "lodash@^4.18.0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+      - id: node
+        run: node -e "let s='';try{s=require('fs').readFileSync('.nvmrc','utf8').trim().replace(/^v/,'').split('.')[0]}catch{}const m=parseInt(s,10);console.log('project='+(String(m)===s&&m>=18?m:22))" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ steps.node.outputs.project }}
+          cache: npm
+      - run: npm ci
+      - name: Update the package
+        run: npm install "$SPEC"
+      - name: Run your tests
+        run: npm test --if-present
+      - name: Commit the change
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit. Check the installed versions before merging." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "Update lodash to 4.18.0 or later, as the lich-fix workflow made it"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Push the change to this pull request
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c core.hooksPath=/dev/null -c credential.helper= -c 'credential.helper=!gh auth git-credential' push
