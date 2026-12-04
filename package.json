@@ -1,0 +1,27 @@
+{
+  "name": "linkpeek",
+  "version": "1.0.0",
+  "description": "Find the links in a piece of text and fetch each page's title.",
+  "main": "index.js",
+  "bin": {
+    "linkpeek": "cli.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "links",
+    "urls",
+    "preview",
+    "title"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "lodash": "4.17.20",
+    "request": "2.88.2",
+    "url-regex": "5.0.0"
+  }
+}
